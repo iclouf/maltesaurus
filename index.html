@@ -70,18 +70,55 @@
     button.small { padding: 5px 10px; font-size: 0.82rem; }
     label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
 
-    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    /* Lignes compactes : champ + case NC sur la même ligne */
+    .inline-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .inline-field input[type="text"],
+    .inline-field input[type="number"],
+    .inline-field input:not([type]),
+    .inline-field select {
+      margin-top: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .metrics-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      align-items: flex-end;
+      margin-top: 10px;
+    }
+    .metric-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .metric-group > label {
+      margin-top: 0;
+    }
+    .num-short {
+      width: 78px !important;
+      flex: 0 0 78px !important;
+      padding: 8px 8px;
+      text-align: center;
+    }
     .nc-check {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       color: var(--warn);
       cursor: pointer;
       user-select: none;
+      margin-top: 0;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .nc-check input { width: auto; margin: 0; }
 
@@ -120,6 +157,7 @@
     .suggest-item:last-child { border-bottom: none; }
     .suggest-item:hover { background: #1f2937; }
 
+    /* Carte catalogue : bouteille visible en entier à droite */
     .beer-card {
       display: flex;
       justify-content: space-between;
@@ -145,8 +183,19 @@
       flex-shrink: 0;
       background: #0f172a;
       border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
     }
-    .beer-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .beer-thumb-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
 
     .badge {
       display: inline-block;
@@ -171,14 +220,18 @@
 
     .photo-preview {
       margin-top: 8px;
-      width: 160px;
-      height: 108px;
+      width: 140px;
+      height: 120px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
     }
-    .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
 
     .tabs {
       position: fixed;
@@ -246,7 +299,7 @@
 
     <section id="tabCatalogue">
       <div class="card">
-        <input id="searchInput" type="search" placeholder="Rechercher bière, brasserie, style…" oninput="renderBeers()" />
+        <input id="searchInput" type="search" placeholder="Rechercher bière, brasserie, style, département…" oninput="renderBeers()" />
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
           <button class="small secondary" id="filterAllBtn" onclick="setFilter('all')">Toutes</button>
           <button class="small secondary hidden" id="filterIncompleteBtn" onclick="setFilter('incomplete')">À compléter (Admin)</button>
@@ -273,9 +326,12 @@
             <div id="brewerySuggestions" class="suggest-list hidden"></div>
           </div>
 
-          <div class="row">
+          <div class="row-3">
             <label>Ville
               <input id="bVille" />
+            </label>
+            <label>Département
+              <input id="bDepartement" />
             </label>
             <label>Pays
               <input id="bPays" value="France" />
@@ -283,21 +339,18 @@
           </div>
 
           <div class="suggest-box">
-            <div class="field-head">
-              <label style="margin-top:10px;">Style</label>
+            <label for="bStyle">Style</label>
+            <div class="inline-field">
+              <input id="bStyle" list="stylesDatalist" autocomplete="off" oninput="showStyleSuggestions()" onfocus="showStyleSuggestions()" />
               <label class="nc-check"><input id="bStyleNC" type="checkbox" /> NC</label>
             </div>
-            <input id="bStyle" list="stylesDatalist" autocomplete="off" oninput="showStyleSuggestions()" onfocus="showStyleSuggestions()" />
             <datalist id="stylesDatalist"></datalist>
             <div id="styleSuggestions" class="suggest-list hidden"></div>
           </div>
 
-          <div class="row">
-            <div>
-              <div class="field-head">
-                <label style="margin-top:10px;">Fermentation</label>
-                <label class="nc-check"><input id="bFermentationNC" type="checkbox" /> NC</label>
-              </div>
+          <div>
+            <label for="bFermentation">Fermentation</label>
+            <div class="inline-field">
               <select id="bFermentation">
                 <option value="">—</option>
                 <option value="Haute">Haute (Ale)</option>
@@ -305,33 +358,41 @@
                 <option value="Spontanée">Spontanée</option>
                 <option value="Mixte">Mixte</option>
               </select>
-            </div>
-            <div>
-              <div class="field-head">
-                <label style="margin-top:10px;">Alcool (%)</label>
-                <label class="nc-check"><input id="bAlcoolNC" type="checkbox" /> NC</label>
-              </div>
-              <input id="bAlcool" type="number" step="0.1" min="0" max="30" />
+              <label class="nc-check"><input id="bFermentationNC" type="checkbox" /> NC</label>
             </div>
           </div>
 
-          <div class="row-3">
-            <div>
-              <div class="field-head">
-                <label style="margin-top:10px;">IBU (UA)</label>
+          <!-- Ligne Alcool + IBU -->
+          <div class="metrics-row">
+            <div class="metric-group">
+              <label for="bAlcool">Alcool (%)</label>
+              <div class="inline-field">
+                <input id="bAlcool" class="num-short" type="number" step="0.1" min="0" max="30" />
+                <label class="nc-check"><input id="bAlcoolNC" type="checkbox" /> NC</label>
+              </div>
+            </div>
+            <div class="metric-group">
+              <label for="bIbu">IBU (UA)</label>
+              <div class="inline-field">
+                <input id="bIbu" class="num-short" type="number" step="1" min="0" max="200" />
                 <label class="nc-check"><input id="bIbuNC" type="checkbox" /> NC</label>
               </div>
-              <input id="bIbu" type="number" step="1" min="0" max="200" />
             </div>
-            <div>
-              <label>EBC (couleur)
-                <input id="bEbc" type="number" step="1" min="0" max="200" />
-              </label>
+          </div>
+
+          <!-- Ligne EBC + Moelleux -->
+          <div class="metrics-row">
+            <div class="metric-group">
+              <label for="bEbc">EBC</label>
+              <div class="inline-field">
+                <input id="bEbc" class="num-short" type="number" step="1" min="0" max="200" />
+              </div>
             </div>
-            <div>
-              <label>Moelleux (%P)
-                <input id="bMoelleux" type="number" step="0.1" min="0" max="100" />
-              </label>
+            <div class="metric-group">
+              <label for="bMoelleux">Moelleux (%P)</label>
+              <div class="inline-field">
+                <input id="bMoelleux" class="num-short" type="number" step="0.1" min="0" max="100" />
+              </div>
             </div>
           </div>
 
@@ -339,7 +400,7 @@
             <input id="bEphemere" type="checkbox" /> Éphémère / saisonnière
           </label>
 
-          <label>Photo (compressée avant envoi dans Supabase)
+          <label>Photo
             <input id="bPhotoFile" type="file" accept="image/*" onchange="previewCompressedPhoto(event)" />
           </label>
           <div id="photoInfo" class="meta"></div>
@@ -350,7 +411,7 @@
           <div style="margin-top:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:0.9rem;">Codes-barres &amp; conditionnements</strong>
-              <button type="button" class="small secondary" onclick="addBarcodeRow('', '')">+ Ligne EAN</button>
+              <button type="button" class="small secondary" onclick="addBarcodeRow('', '')">+</button>
             </div>
             <div id="barcodeRows"></div>
           </div>
@@ -410,9 +471,10 @@
       <div id="tastingList"></div>
     </section>
 
+    <!-- IMPORT SÉCURISÉ (admin uniquement) -->
     <section id="tabImport" class="hidden">
       <div class="card">
-        <h2 style="margin-top:0; font-size:1rem;">Import sécurisé (sans écrasement)</h2>
+        <h2 style="margin-top:0; font-size:1rem;">Import sécurisé (Admin)</h2>
         <p class="meta" style="white-space:normal;">
           Chargez un CSV exporté depuis votre script : un SQL de staging avec <code>ON CONFLICT (brasserie, nom) DO NOTHING</code> est généré pour préserver vos fiches et saisies existantes.
         </p>
@@ -492,6 +554,7 @@
     document.getElementById('filterIncompleteBtn').classList.toggle('hidden', !isAdmin);
     document.getElementById('adminNotesWrap').classList.toggle('hidden', !isAdmin);
     document.getElementById('navImportBtn').classList.toggle('hidden', !isAdmin);
+    if (!isAdmin) document.getElementById('tabImport').classList.add('hidden');
 
     await syncAll();
   }
@@ -582,7 +645,7 @@
     const filtered = beers.filter((b) => {
       if (currentFilter === 'incomplete' && b.est_complete) return false;
       if (!q) return true;
-      return `${b.brasserie} ${b.nom} ${b.style || ''} ${b.ville || ''}`.toLowerCase().includes(q);
+      return `${b.brasserie} ${b.nom} ${b.style || ''} ${b.ville || ''} ${b.departement || ''}`.toLowerCase().includes(q);
     });
     document.getElementById('beerCount').textContent = `${filtered.length} affichée(s)`;
     if (!filtered.length) {
@@ -647,6 +710,7 @@
     document.getElementById('bNom').value = b.nom || '';
     document.getElementById('bBrasserie').value = b.brasserie || '';
     document.getElementById('bVille').value = b.ville || '';
+    document.getElementById('bDepartement').value = b.departement || '';
     document.getElementById('bPays').value = b.pays || '';
     document.getElementById('bStyle').value = b.style || '';
     document.getElementById('bStyleNC').checked = Boolean(b.style_non_communique);
@@ -704,7 +768,7 @@
     document.getElementById('photoPreviewImg').src = url;
     document.getElementById('photoPreviewWrap').classList.remove('hidden');
     const kb = Math.round(compressedBlob.size / 1024);
-    document.getElementById('photoInfo').textContent = `Compressée : ${kb} Ko (JPEG)`;
+    document.getElementById('photoInfo').textContent = `${kb} Ko (JPEG)`;
   }
 
   async function saveBeer(e) {
@@ -734,6 +798,7 @@
       nom: document.getElementById('bNom').value.trim(),
       brasserie: document.getElementById('bBrasserie').value.trim(),
       ville: document.getElementById('bVille').value.trim() || null,
+      departement: document.getElementById('bDepartement').value.trim() || null,
       pays: document.getElementById('bPays').value.trim() || null,
       style: document.getElementById('bStyle').value.trim() || null,
       style_non_communique: document.getElementById('bStyleNC').checked,
@@ -838,6 +903,7 @@
   }
 
   function buildSafeImportSql(e) {
+    if (!isAdmin) return;
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -848,20 +914,20 @@
       const rows = lines.slice(1).map(parseCsvLine);
       const valuesSql = rows.map(cols => {
         const obj = Object.fromEntries(headers.map((h, i) => [h, (cols[i] ?? '').trim()]));
-        return `(${sqlVal(obj.brasserie)}, ${sqlVal(obj.nom)}, ${sqlVal(obj.ville)}, ${sqlVal(obj.pays || 'France')}, ${sqlVal(obj.style)}, ${sqlNum(obj.alcool_pct)}, ${sqlInt(obj.ibu)}, ${sqlInt(obj.ebc)}, ${sqlNum(obj.moelleux_pct)})`;
+        return `(${sqlVal(obj.brasserie)}, ${sqlVal(obj.nom)}, ${sqlVal(obj.ville)}, ${sqlVal(obj.departement)}, ${sqlVal(obj.pays || 'France')}, ${sqlVal(obj.style)}, ${sqlNum(obj.alcool_pct)}, ${sqlInt(obj.ibu)}, ${sqlInt(obj.ebc)}, ${sqlNum(obj.moelleux_pct)})`;
       }).join(',\n  ');
 
       const sql = `begin;
 create temp table staging_bieres (
-  brasserie text, nom text, ville text, pays text, style text,
+  brasserie text, nom text, ville text, departement text, pays text, style text,
   alcool_pct numeric, ibu integer, ebc integer, moelleux_pct numeric
 ) on commit drop;
 
 insert into staging_bieres values
   ${valuesSql};
 
-insert into public.bieres (brasserie, nom, ville, pays, style, alcool_pct, ibu, ebc, moelleux_pct)
-select brasserie, nom, nullif(ville,''), nullif(pays,''), nullif(style,''), alcool_pct, ibu, ebc, moelleux_pct
+insert into public.bieres (brasserie, nom, ville, departement, pays, style, alcool_pct, ibu, ebc, moelleux_pct)
+select brasserie, nom, nullif(ville,''), nullif(departement,''), nullif(pays,''), nullif(style,''), alcool_pct, ibu, ebc, moelleux_pct
 from staging_bieres
 where brasserie <> '' and nom <> ''
 on conflict (brasserie, nom) do nothing;
@@ -894,6 +960,7 @@ commit;`;
   const sqlNum = v => /^-?\d+(\.\d+)?$/.test(v.replace(',', '.')) ? v.replace(',', '.') : 'null';
 
   function switchTab(tabId, btn) {
+    if (tabId === 'tabImport' && !isAdmin) return;
     ['tabCatalogue', 'tabForm', 'tabTastings', 'tabImport'].forEach((id) => {
       document.getElementById(id).classList.toggle('hidden', id !== tabId);
     });
