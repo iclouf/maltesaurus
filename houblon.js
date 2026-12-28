@@ -5,8 +5,9 @@ const uniq = k => [...new Set(beers.map(b => String(b[k] || '').trim()).filter(B
 let liste = [];
 
 $('meta[name=viewport]').content = 'width=device-width, initial-scale=1, viewport-fit=cover';
-$('meta[name=theme-color]').content = '#243b27';
+$('meta[name=theme-color]').content = '#0a0f08';
 $('header h1').firstChild.textContent = 'Maltésaurus ';
+$('header h1').insertAdjacentHTML('afterbegin', `<svg class="logo" viewBox="0 0 64 66" aria-hidden="true"><defs><path id="hp" d="M0 0C8 1 10 10 0 16C-10 10-8 1 0 0"/><g id="gr"><ellipse rx="4" ry="8" fill="#efd489" stroke="#5a3a10" stroke-width="1.2"/><path d="M0-6Q2 0 0 6M0-8V-13" fill="none" stroke="#8a631f" stroke-width="1.1"/></g></defs><g transform="translate(31 0) scale(1.55)" fill="#52682f" stroke="#8b9a4c" stroke-width=".7" opacity=".85"><use href="#hp" y="26"/><use href="#hp" x="-9" y="19"/><use href="#hp" x="9" y="19"/><use href="#hp" y="15"/><use href="#hp" x="-9" y="9"/><use href="#hp" x="9" y="9"/><use href="#hp" y="2"/></g><path d="M43 31h5q7 0 7 7v6q0 7-7 7h-5" fill="none" stroke="#e8d9a8" stroke-width="4"/><path d="M17 24h28v32q0 6-6 6H23q-6 0-6-6Z" fill="#c47a18" stroke="#f0dfae" stroke-width="2"/><path d="M16 26q-5-8 4-10 1-8 10-5 7-6 12 2 9 0 5 11-3 6-7 1-4 5-9 1-5 4-8 0-4 3-7 0Z" fill="#f6efd8"/><use href="#gr" transform="translate(24 47) rotate(-32)"/><use href="#gr" transform="translate(31 44)"/><use href="#gr" transform="translate(38 47) rotate(32)"/></svg>`);
 
 /* Formulaire rangé par catégories */
 const form = $('#tabForm form'), actions = form.querySelector('.actions');
@@ -110,87 +111,126 @@ renderBeers = () => {
   }));
 
   $('#beerList').innerHTML = res.map(b => {
-    const n = note(b.id);
-    const pills = [b.style, b.alcool_pct != null && b.alcool_pct + ' %', b.ibu != null && b.ibu + ' IBU', b.ebc != null && 'EBC ' + b.ebc, b.moelleux_pct != null && b.moelleux_pct + ' %P', b.ephemere && 'Éphémère', n != null && '★ ' + n.toFixed(1), !b.est_complete && 'Fiche à compléter'];
+    const n = note(b.id), voulu = liste.some(i => i.biere_id === b.id);
+    const pills = [b.style, b.alcool_pct != null && b.alcool_pct + ' %', b.ibu != null && b.ibu + ' IBU', b.ebc != null && 'EBC ' + b.ebc, b.moelleux_pct != null && b.moelleux_pct + ' %P', b.ephemere && 'Éphémère', n != null && '★ ' + n.toFixed(1)];
     return `<article class="card bcard"><div class="ebc" style="background:${couleur(b.ebc)}"></div><div class="binfo">
       <div class="bname">${escapeHtml(b.nom)}</div>
       <div class="bsub">${escapeHtml([b.brasserie, b.ville, b.departement, b.pays].filter(Boolean).join(', '))}</div>
       <div class="pills">${pills.filter(Boolean).map(p => `<span>${escapeHtml(p)}</span>`).join('')}</div>
-      <div class="actions"><button class="small" data-act="add" data-id="${b.id}">${liste.some(i => i.biere_id === b.id && !i.achete) ? 'Dans ma liste +1' : 'Ajouter à ma liste'}</button>
-      <button class="small secondary" data-act="edit" data-id="${b.id}">Modifier</button>
-      ${isAdmin ? `<button class="small secondary" data-act="del" data-id="${b.id}">Supprimer</button>` : ''}</div></div>
+      ${isAdmin && !b.est_complete ? '<div class="inc">Fiche incomplète</div>' : ''}
+      <div class="liens"><button class="lien ${voulu ? 'on' : ''}" data-act="add" data-id="${b.id}" aria-pressed="${voulu}">${voulu ? '★ Dans ma liste' : '☆ Ma liste'}</button>
+      <button class="lien" data-act="edit" data-id="${b.id}">Modifier</button>
+      ${isAdmin ? `<button class="lien" data-act="del" data-id="${b.id}">Supprimer</button>` : ''}</div></div>
       ${b.photo_url ? `<div class="beer-thumb-wrap"><img src="${escapeAttr(b.photo_url)}" alt="" loading="lazy"></div>` : ''}</article>`;
-  }).join('') || '<div class="card">Aucune bière ne correspond. Retirez un filtre pour élargir.</div>';
+  }).join('') || '<div class="card">Aucune bière ne correspond.</div>';
 };
 $('#beerList').onclick = e => {
   const { act, id } = e.target.closest('[data-act]')?.dataset || {};
   if (act === 'edit') editBeer(id);
   if (act === 'del') deleteBeer(id);
-  if (act === 'add') { const b = beers.find(x => x.id === id); ajouter(`${b.nom} (${b.brasserie})`, 1, id); }
+  if (act === 'add') basculer(id);
 };
 
-/* Liste de courses, privée pour chaque membre */
-$('#appView').insertAdjacentHTML('beforeend', `<section id="tabListe" class="hidden">
-<form id="lForm"><fieldset><legend>Ma liste de courses</legend>
-<label>Bière ou variété à acheter<input id="lNom" list="lChoix" required placeholder="Une saison, une triple…"></label><datalist id="lChoix"></datalist>
-<label>Quantité<input id="lQte" type="number" min="1" value="1" required></label>
-<button style="width:100%;margin-top:12px">Ajouter à ma liste</button></fieldset></form>
-<div id="lErr" class="err"></div><div id="lItems"></div></section>`);
+/* Recherche d'une bière à la saisie */
+function picker(host, { onPick, onNew, requis }) {
+  host.innerHTML = '<label>Bière<input type="text" autocomplete="off" placeholder="Tapez son nom ou sa brasserie"></label><div class="results"></div>';
+  const input = host.querySelector('input'), box = host.querySelector('.results');
+  const invalider = () => input.setCustomValidity(requis ? 'Choisissez une bière dans les résultats' : '');
+  input.required = !!requis;
+  invalider();
+  const item = (texte, action, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'result ' + cls; b.textContent = texte; b.onclick = action;
+    return b;
+  };
+  input.oninput = () => {
+    invalider();
+    const q = input.value.trim(), mots = norm(q).split(/\s+/);
+    if (!q) return box.replaceChildren();
+    const trouve = beers.filter(b => mots.every(m => norm(b.nom + ' ' + b.brasserie).includes(m)));
+    const items = trouve.slice(0, 8).map(b => item(`${b.nom}, ${b.brasserie}`, () => {
+      input.value = `${b.nom}, ${b.brasserie}`; input.setCustomValidity(''); box.replaceChildren(); onPick(b, input);
+    }));
+    if (!trouve.length) items.push(Object.assign(document.createElement('div'), { className: 'bsub', textContent: 'Aucune bière à ce nom dans la base.' }));
+    if (onNew && !trouve.some(b => norm(b.nom) === norm(q))) items.push(item(`+ Ajouter « ${q} » à la base`, () => { box.replaceChildren(); onNew(q); }, 'new'));
+    box.replaceChildren(...items);
+  };
+  return { input, vider: () => { input.value = ''; box.replaceChildren(); invalider(); } };
+}
+
+/* Dégustation */
+let retour = false;
+const sel = $('#tBeerId'), host = document.createElement('div');
+sel.required = false;
+sel.closest('label').classList.add('hidden');
+sel.closest('label').before(host);
+const choix = picker(host, {
+  requis: true,
+  onPick: b => { sel.value = b.id; },
+  onNew: nom => { resetForm(); retour = true; $('#bNom').value = nom; switchTab('tabForm'); }
+});
+sel.form.addEventListener('reset', choix.vider);
+const oldSel = renderTastingSelect;
+renderTastingSelect = () => { const v = sel.value; oldSel(); sel.value = v; };
+const oldSave = saveBeer;
+saveBeer = async e => {
+  const avant = new Set(beers.map(b => b.id)), r = retour;
+  await oldSave(e);
+  if (!$('#tabForm').classList.contains('hidden')) return;
+  retour = false;
+  const neuve = beers.find(b => !avant.has(b.id));
+  if (r && neuve) {
+    sel.value = neuve.id;
+    choix.input.value = `${neuve.nom}, ${neuve.brasserie}`;
+    choix.input.setCustomValidity('');
+    switchTab('tabTastings');
+  }
+};
+
+/* Ma liste : souhaits parmi les bières de la base */
+$('#appView').insertAdjacentHTML('beforeend', '<section id="tabListe" class="hidden"><div class="card" id="lPick"></div><div id="lErr" class="err"></div><div id="lItems"></div></section>');
+const ajout = picker($('#lPick'), { onPick: b => { ajout.vider(); if (!liste.some(i => i.biere_id === b.id)) basculer(b.id); } });
 
 async function loadList() {
   if (!currentUser) return;
   const { data, error } = await sb.from('liste_courses').select('*').eq('user_id', currentUser.id).order('created_at');
   $('#lErr').textContent = error ? 'Liste indisponible : ' + error.message : '';
   liste = data || [];
-  $('#lItems').innerHTML = liste.map(i => `<div class="card item ${i.achete ? 'done' : ''}">
-    <input type="checkbox" data-id="${i.id}" ${i.achete ? 'checked' : ''} aria-label="Acheté">
-    <span>${i.quantite} × ${escapeHtml(i.libelle)}</span>
-    <button class="small secondary" data-del="${i.id}" aria-label="Retirer">✕</button></div>`).join('') || '<div class="card">Votre liste est vide. Ajoutez une variété ici, ou une bière depuis le catalogue.</div>';
+  const voulues = [...new Set(liste.map(i => i.biere_id))].map(id => beers.find(b => b.id === id)).filter(Boolean);
+  $('#lItems').innerHTML = voulues.map(b => `<div class="card bcard"><div class="ebc" style="background:${couleur(b.ebc)}"></div>
+    <div class="binfo"><div class="bname">${escapeHtml(b.nom)}</div><div class="bsub">${escapeHtml([b.brasserie, b.style].filter(Boolean).join(', '))}</div></div>
+    <button class="lien" data-id="${b.id}" aria-label="Retirer de ma liste">✕</button></div>`).join('') || '<div class="card">Votre liste est vide. Cherchez une bière ci-dessus ou touchez ☆ dans le catalogue.</div>';
   renderBeers();
 }
-async function ecrire(requete) {
-  const { error } = await requete;
+async function basculer(id) {
+  const deja = liste.filter(i => i.biere_id === id), table = sb.from('liste_courses');
+  const { error } = deja.length
+    ? await table.delete().in('id', deja.map(i => i.id))
+    : await table.insert({ biere_id: id, libelle: beers.find(b => b.id === id).nom });
   if (error) alert('Liste non enregistrée : ' + error.message);
   await loadList();
-  return !error;
 }
-function ajouter(libelle, quantite, biere_id = null) {
-  const deja = biere_id && liste.find(i => i.biere_id === biere_id && !i.achete);
-  return ecrire(deja
-    ? sb.from('liste_courses').update({ quantite: deja.quantite + quantite }).eq('id', deja.id)
-    : sb.from('liste_courses').insert({ libelle, quantite, biere_id }));
-}
-$('#lForm').onsubmit = async e => {
-  e.preventDefault();
-  if (await ajouter($('#lNom').value.trim(), +$('#lQte').value)) e.target.reset();
-};
-$('#lItems').onchange = e => ecrire(sb.from('liste_courses').update({ achete: e.target.checked }).eq('id', e.target.dataset.id));
-$('#lItems').onclick = e => {
-  const id = e.target.dataset.del;
-  if (id) ecrire(sb.from('liste_courses').delete().eq('id', id));
-};
+$('#lItems').onclick = e => { const id = e.target.dataset.id; if (id) basculer(id); };
 
 /* Navigation */
 const nav = $('#bottomNav'), imp = $('#navImportBtn');
-imp.classList.remove('tab-btn');
-imp.classList.add('small');
+nav.querySelectorAll('button:not(#navImportBtn)').forEach(b => b.remove());
 imp.textContent = 'Import';
-$('#headerActions').prepend(imp);
-nav.innerHTML = [['tabCatalogue', 'Bières'], ['tabTastings', 'Dégustations'], ['tabListe', 'Ma liste'], ['tabForm', '+ Ajouter']]
-  .map(([id, t]) => `<button data-tab="${id}">${t}</button>`).join('');
+imp.dataset.tab = 'tabImport';
+imp.removeAttribute('onclick');
+imp.insertAdjacentHTML('beforebegin', [['tabTastings', 'Dégustations'], ['tabCatalogue', 'Catalogue'], ['tabListe', 'Ma liste']]
+  .map(([id, t]) => `<button data-tab="${id}">${t}</button>`).join(''));
+$('#headerActions').insertAdjacentHTML('afterbegin', '<button type="button" class="small plus">+ Bière</button>');
+$('#headerActions .plus').onclick = () => { retour = false; resetForm(); switchTab('tabForm'); };
+$('#headerActions [onclick="syncAll()"]').textContent = '↻';
 switchTab = id => {
   if (id === 'tabImport' && !isAdmin) return;
   ['tabCatalogue', 'tabForm', 'tabTastings', 'tabImport', 'tabListe'].forEach(t => $('#' + t).classList.toggle('hidden', t !== id));
   nav.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   scrollTo(0, 0);
 };
-nav.onclick = e => {
-  const id = e.target.dataset.tab;
-  if (!id) return;
-  if (id === 'tabForm') resetForm();
-  switchTab(id);
-};
-switchTab('tabCatalogue');
+nav.onclick = e => { if (e.target.dataset.tab) switchTab(e.target.dataset.tab); };
+switchTab('tabTastings');
 
 const oldSync = syncAll;
 syncAll = async () => {
@@ -200,7 +240,6 @@ syncAll = async () => {
     s.innerHTML = '<option value="">Tous</option>' + uniq(k).map(o => `<option>${escapeHtml(o)}</option>`).join('');
     s.value = v;
   }
-  $('#lChoix').innerHTML = uniq('style').map(o => `<option value="${escapeAttr(o)}">`).join('');
   await loadList();
   renderBeers();
 };
