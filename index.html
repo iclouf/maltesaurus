@@ -26,7 +26,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 72px;
+      padding-bottom: 76px;
     }
     header {
       position: sticky;
@@ -40,8 +40,8 @@
       align-items: center;
       gap: 10px;
     }
-    header h1 { margin: 0; font-size: 1.15rem; color: var(--accent); }
-    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+    header h1 { margin: 0; font-size: 1.12rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -68,27 +68,126 @@
     button.secondary { background: #374151; }
     button.danger { background: var(--danger); }
     button.small { padding: 5px 10px; font-size: 0.82rem; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
+
+    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .nc-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--warn);
+      cursor: pointer;
+      user-select: none;
+    }
+    .nc-check input { width: auto; margin: 0; }
+
     .inline-check {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
-      font-size: 0.78rem;
+      margin-top: 10px;
+      font-size: 0.82rem;
       color: var(--muted);
+      cursor: pointer;
     }
     .inline-check input { width: auto; margin: 0; }
+
+    .suggest-box {
+      position: relative;
+    }
+    .suggest-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      margin-top: 2px;
+      max-height: 180px;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .suggest-item {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border-bottom: 1px solid #1f2937;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: #1f2937; }
+
+    /* Carte catalogue : hauteur fixe avec image calée à droite */
+    .beer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 12px;
+      height: 126px;
+      overflow: hidden;
+      padding: 0;
+    }
+    .beer-content {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .beer-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .beer-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .beer-thumb-wrap {
+      width: 112px;
+      height: 100%;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-left: 1px solid var(--border);
+    }
+    .beer-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.72rem;
       font-weight: 600;
+      flex-shrink: 0;
     }
     .badge-ok { background: rgba(16,185,129,0.2); color: #34d399; }
     .badge-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .badge-admin { background: rgba(217,119,6,0.25); color: #fdba74; }
+
+    .ean-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .ean-row input { margin-top: 0; }
+
+    .photo-preview {
+      margin-top: 8px;
+      width: 160px;
+      height: 108px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
     .tabs {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -96,30 +195,38 @@
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-around;
-      padding: 8px 0;
+      padding: 8px 4px;
       z-index: 30;
     }
     .tab-btn {
       background: transparent;
       color: var(--muted);
-      font-size: 0.82rem;
-      padding: 6px 12px;
+      font-size: 0.8rem;
+      padding: 6px 10px;
     }
     .tab-btn.active { color: var(--accent); }
     .hidden { display: none !important; }
-    .beer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .meta { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .meta { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .status-bar { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
     .err { color: #fca5a5; font-size: 0.85rem; margin-top: 8px; }
+    .ok-msg { color: #6ee7b7; font-size: 0.85rem; margin-top: 8px; }
+    pre.sql-out {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      user-select: all;
+    }
   </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>🍺 Maltésaurus <span id="adminBadge" class="badge badge-admin hidden">Admin</span></h1>
-  </div>
+  <h1>🍺 Maltésaurus <span id="adminBadge" class="badge badge-admin hidden">Admin</span></h1>
   <div id="headerActions" class="hidden" style="display:flex; gap:6px; align-items:center;">
     <button class="small secondary" onclick="syncAll()">↻ Sync</button>
     <button class="small secondary" onclick="logout()">Sortir</button>
@@ -127,7 +234,7 @@
 </header>
 
 <div class="container">
-  <!-- ÉCRAN DE CONNEXION -->
+  <!-- CONNEXION -->
   <section id="loginView" class="card" style="max-width:420px; margin:40px auto;">
     <h2 style="margin-top:0;">Connexion membre</h2>
     <p class="meta">Accès réservé aux comptes autorisés (whitelist).</p>
@@ -143,14 +250,14 @@
     </form>
   </section>
 
-  <!-- APP PRINCIPALE -->
+  <!-- APPLICATION -->
   <main id="appView" class="hidden">
     <div id="syncStatus" class="status-bar">Prêt</div>
 
-    <!-- ONGLET CATALOGUE -->
+    <!-- CATALOGUE -->
     <section id="tabCatalogue">
       <div class="card">
-        <input id="searchInput" type="search" placeholder="Rechercher bière, brasserie, style, EAN…" oninput="renderBeers()" />
+        <input id="searchInput" type="search" placeholder="Rechercher bière, brasserie, style…" oninput="renderBeers()" />
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
           <button class="small secondary" id="filterAllBtn" onclick="setFilter('all')">Toutes</button>
           <button class="small secondary hidden" id="filterIncompleteBtn" onclick="setFilter('incomplete')">À compléter (Admin)</button>
@@ -160,20 +267,26 @@
       <div id="beerList"></div>
     </section>
 
-    <!-- ONGLET AJOUT / ÉDITION BIÈRE -->
+    <!-- AJOUT / ÉDITION BIÈRE (sans grand titre) -->
     <section id="tabForm" class="hidden">
       <div class="card">
-        <h2 id="formTitle" style="margin-top:0;">Nouvelle bière</h2>
         <form onsubmit="saveBeer(event)">
           <input type="hidden" id="beerId" />
-          <div class="row">
+          <input type="hidden" id="existingPhotoPath" />
+
+          <!-- Ligne 1 : Nom -->
+          <label>Nom de la bière *
+            <input id="bNom" required />
+          </label>
+
+          <!-- Ligne 2 : Brasserie avec recherche dynamique -->
+          <div class="suggest-box">
             <label>Brasserie *
-              <input id="bBrasserie" required />
+              <input id="bBrasserie" required autocomplete="off" oninput="showBrewerySuggestions()" onfocus="showBrewerySuggestions()" />
             </label>
-            <label>Nom de la bière *
-              <input id="bNom" required />
-            </label>
+            <div id="brewerySuggestions" class="suggest-list hidden"></div>
           </div>
+
           <div class="row">
             <label>Ville
               <input id="bVille" />
@@ -183,69 +296,89 @@
             </label>
           </div>
 
-          <div class="row">
-            <div>
-              <label>Alcool (%)
-                <input id="bAlcool" type="number" step="0.1" min="0" max="30" />
-              </label>
-              <label class="inline-check">
-                <input id="bAlcoolNC" type="checkbox" /> Non communiqué par la brasserie
-              </label>
+          <!-- Style avec liste / recherche dynamique -->
+          <div class="suggest-box">
+            <div class="field-head">
+              <label style="margin-top:10px;">Style</label>
+              <label class="nc-check"><input id="bStyleNC" type="checkbox" /> NC</label>
             </div>
-            <div>
-              <label>IBU
-                <input id="bIbu" type="number" step="1" min="0" max="200" />
-              </label>
-              <label class="inline-check">
-                <input id="bIbuNC" type="checkbox" /> Non communiqué par la brasserie
-              </label>
-            </div>
+            <input id="bStyle" list="stylesDatalist" autocomplete="off" oninput="showStyleSuggestions()" onfocus="showStyleSuggestions()" />
+            <datalist id="stylesDatalist"></datalist>
+            <div id="styleSuggestions" class="suggest-list hidden"></div>
           </div>
 
           <div class="row">
             <div>
-              <label>Style
-                <input id="bStyle" placeholder="IPA, Pils, Stout…" />
-              </label>
-              <label class="inline-check">
-                <input id="bStyleNC" type="checkbox" /> Non communiqué par la brasserie
+              <div class="field-head">
+                <label style="margin-top:10px;">Fermentation</label>
+                <label class="nc-check"><input id="bFermentationNC" type="checkbox" /> NC</label>
+              </div>
+              <select id="bFermentation">
+                <option value="">—</option>
+                <option value="Haute">Haute (Ale)</option>
+                <option value="Basse">Basse (Lager)</option>
+                <option value="Spontanée">Spontanée</option>
+                <option value="Mixte">Mixte</option>
+              </select>
+            </div>
+            <div>
+              <div class="field-head">
+                <label style="margin-top:10px;">Alcool (%)</label>
+                <label class="nc-check"><input id="bAlcoolNC" type="checkbox" /> NC</label>
+              </div>
+              <input id="bAlcool" type="number" step="0.1" min="0" max="30" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <div class="field-head">
+                <label style="margin-top:10px;">IBU (UA)</label>
+                <label class="nc-check"><input id="bIbuNC" type="checkbox" /> NC</label>
+              </div>
+              <input id="bIbu" type="number" step="1" min="0" max="200" />
+            </div>
+            <div>
+              <label>EBC (couleur)
+                <input id="bEbc" type="number" step="1" min="0" max="200" />
               </label>
             </div>
             <div>
-              <label>Fermentation
-                <select id="bFermentation">
-                  <option value="">—</option>
-                  <option value="Haute">Haute (Ale)</option>
-                  <option value="Basse">Basse (Lager)</option>
-                  <option value="Spontanée">Spontanée</option>
-                  <option value="Mixte">Mixte</option>
-                </select>
-              </label>
-              <label class="inline-check">
-                <input id="bFermentationNC" type="checkbox" /> Non communiqué par la brasserie
+              <label>Moelleux (%P)
+                <input id="bMoelleux" type="number" step="0.1" min="0" max="100" />
               </label>
             </div>
           </div>
 
-          <label class="inline-check" style="margin-top:12px;">
-            <input id="bEphemere" type="checkbox" /> Bière éphémère / saisonnière
+          <label class="inline-check">
+            <input id="bEphemere" type="checkbox" /> Éphémère / saisonnière
           </label>
 
-          <label>Notes de complétude (admin / vérification)
-            <textarea id="bNotesCompletude" rows="2" placeholder="Ex: Vérifié sur site brasserie, IBU non affiché…"></textarea>
+          <!-- Photo compressée -> Supabase Storage -->
+          <label>Photo (compressée avant envoi dans Supabase)
+            <input id="bPhotoFile" type="file" accept="image/*" onchange="previewCompressedPhoto(event)" />
           </label>
+          <div id="photoInfo" class="meta"></div>
+          <div id="photoPreviewWrap" class="photo-preview hidden">
+            <img id="photoPreviewImg" alt="Aperçu" />
+          </div>
 
-          <hr style="border-color:var(--border); margin:14px 0;" />
-          <div class="row">
-            <label>Code-barres EAN (optionnel)
-              <input id="bEan" placeholder="3760…" />
-            </label>
-            <label>Conditionnement
-              <input id="bCond" placeholder="Bouteille 33cl" />
+          <!-- Codes-barres multi-lignes (éditables en modification) -->
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.9rem;">Codes-barres &amp; conditionnements</strong>
+              <button type="button" class="small secondary" onclick="addBarcodeRow('', '')">+ Ligne EAN</button>
+            </div>
+            <div id="barcodeRows"></div>
+          </div>
+
+          <div id="adminNotesWrap" class="hidden">
+            <label>Notes de complétude (admin)
+              <textarea id="bNotesCompletude" rows="2"></textarea>
             </label>
           </div>
 
-          <div class="actions">
+          <div class="actions" style="margin-top:14px;">
             <button type="submit">Enregistrer</button>
             <button type="button" class="secondary" onclick="resetForm(); switchTab('tabCatalogue')">Annuler</button>
           </div>
@@ -254,10 +387,9 @@
       </div>
     </section>
 
-    <!-- ONGLET DÉGUSTATIONS -->
+    <!-- DÉGUSTATIONS -->
     <section id="tabTastings" class="hidden">
       <div class="card">
-        <h2 style="margin-top:0;">Ajouter une dégustation</h2>
         <form onsubmit="saveTasting(event)">
           <label>Bière *
             <select id="tBeerId" required></select>
@@ -271,11 +403,20 @@
             </label>
           </div>
           <div class="row">
-            <label>Conditionnement bu
-              <input id="tCond" placeholder="Pression, 33cl…" />
+            <label>Conditionnement
+              <select id="tCond">
+                <option value="">—</option>
+                <option value="Pression">Pression</option>
+                <option value="Bouteille 33cl">Bouteille 33cl</option>
+                <option value="Bouteille 75cl">Bouteille 75cl</option>
+                <option value="Canette 33cl">Canette 33cl</option>
+                <option value="Canette 44cl">Canette 44cl</option>
+                <option value="Canette 50cl">Canette 50cl</option>
+                <option value="Growler / Crowler">Growler / Crowler</option>
+              </select>
             </label>
             <label>Lieu
-              <input id="tLieu" placeholder="Maison, bar…" />
+              <input id="tLieu" />
             </label>
           </div>
           <label>Commentaire
@@ -286,6 +427,19 @@
       </div>
       <div id="tastingList"></div>
     </section>
+
+    <!-- IMPORT SÉCURISÉ (CSV -> SQL sans écrasement) -->
+    <section id="tabImport" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1rem;">Import sécurisé (sans écrasement)</h2>
+        <p class="meta" style="white-space:normal;">
+          Chargez un CSV exporté depuis votre script : un SQL de staging avec <code>ON CONFLICT (brasserie, nom) DO NOTHING</code> est généré pour préserver vos fiches et saisies existantes.
+        </p>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" onchange="buildSafeImportSql(event)" />
+        <div id="importSummary" class="ok-msg"></div>
+        <pre id="importSqlOut" class="sql-out hidden"></pre>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -293,12 +447,13 @@
   <button class="tab-btn active" onclick="switchTab('tabCatalogue', this)">Catalogue</button>
   <button class="tab-btn" onclick="resetForm(); switchTab('tabForm', this)">+ Bière</button>
   <button class="tab-btn" onclick="switchTab('tabTastings', this)">Dégustations</button>
+  <button class="tab-btn hidden" id="navImportBtn" onclick="switchTab('tabImport', this)">Import SQL</button>
 </nav>
 
 <script>
-  // === CONFIGURATION SUPABASE ===
   const SUPABASE_URL = 'https://jlxeqdehgtszykaasjyk.supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_WxXXBICuB1i6kAxbXC7I0g_ckfXxSkP';
+  const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_SUPABASE';
+  const STORAGE_BUCKET = 'photos-bieres';
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true }
@@ -310,6 +465,7 @@
   let barcodes = [];
   let tastings = [];
   let currentFilter = 'all';
+  let compressedBlob = null;
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./service-worker.js').catch(() => {});
@@ -322,9 +478,7 @@
   async function init() {
     document.getElementById('tDate').value = new Date().toISOString().slice(0, 10);
     const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) {
-      await onSignedIn(session.user);
-    }
+    if (session?.user) await onSignedIn(session.user);
     sb.auth.onAuthStateChange(async (_event, session) => {
       if (session?.user) await onSignedIn(session.user);
       else onSignedOut();
@@ -337,9 +491,7 @@
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      document.getElementById('loginError').textContent = 'Connexion refusée : ' + error.message;
-    }
+    if (error) document.getElementById('loginError').textContent = 'Connexion refusée : ' + error.message;
   }
 
   async function logout() {
@@ -353,11 +505,12 @@
     document.getElementById('headerActions').classList.remove('hidden');
     document.getElementById('bottomNav').classList.remove('hidden');
 
-    // Vérifier le statut admin
     const { data: adminRow } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
     isAdmin = Boolean(adminRow);
     document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
     document.getElementById('filterIncompleteBtn').classList.toggle('hidden', !isAdmin);
+    document.getElementById('adminNotesWrap').classList.toggle('hidden', !isAdmin);
+    document.getElementById('navImportBtn').classList.toggle('hidden', !isAdmin);
 
     await syncAll();
   }
@@ -378,7 +531,6 @@
       sb.from('codes_barres').select('*'),
       sb.from('degustations').select('*').order('date_degustation', { ascending: false })
     ]);
-
     if (bRes.error) {
       setStatus('Erreur RLS ou accès refusé : ' + bRes.error.message);
       return;
@@ -387,11 +539,56 @@
     barcodes = cRes.data || [];
     tastings = tRes.data || [];
 
+    refreshStyleDatalist();
     renderBeers();
     renderTastingSelect();
     renderTastings();
     setStatus(`Synchronisé à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} — ${beers.length} bières`);
   }
+
+  function refreshStyleDatalist() {
+    const styles = [...new Set(beers.map(b => (b.style || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    document.getElementById('stylesDatalist').innerHTML = styles.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+  }
+
+  function showBrewerySuggestions() {
+    const q = document.getElementById('bBrasserie').value.trim().toLowerCase();
+    const box = document.getElementById('brewerySuggestions');
+    const names = [...new Set(beers.map(b => (b.brasserie || '').trim()).filter(Boolean))]
+      .filter(n => !q || n.toLowerCase().includes(q))
+      .slice(0, 8);
+    if (!names.length) return box.classList.add('hidden');
+    box.innerHTML = names.map(n => `<div class="suggest-item" onmousedown="pickBrewery('${escapeAttr(n)}')">${escapeHtml(n)}</div>`).join('');
+    box.classList.remove('hidden');
+  }
+
+  function pickBrewery(name) {
+    document.getElementById('bBrasserie').value = name;
+    document.getElementById('brewerySuggestions').classList.add('hidden');
+  }
+
+  function showStyleSuggestions() {
+    const q = document.getElementById('bStyle').value.trim().toLowerCase();
+    const box = document.getElementById('styleSuggestions');
+    const styles = [...new Set(beers.map(b => (b.style || '').trim()).filter(Boolean))]
+      .filter(s => !q || s.toLowerCase().includes(q))
+      .slice(0, 8);
+    if (!styles.length) return box.classList.add('hidden');
+    box.innerHTML = styles.map(s => `<div class="suggest-item" onmousedown="pickStyle('${escapeAttr(s)}')">${escapeHtml(s)}</div>`).join('');
+    box.classList.remove('hidden');
+  }
+
+  function pickStyle(style) {
+    document.getElementById('bStyle').value = style;
+    document.getElementById('styleSuggestions').classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.suggest-box')) {
+      document.getElementById('brewerySuggestions').classList.add('hidden');
+      document.getElementById('styleSuggestions').classList.add('hidden');
+    }
+  });
 
   function setFilter(f) {
     currentFilter = f;
@@ -401,79 +598,132 @@
   function renderBeers() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const list = document.getElementById('beerList');
-
-    let filtered = beers.filter((b) => {
+    const filtered = beers.filter((b) => {
       if (currentFilter === 'incomplete' && b.est_complete) return false;
       if (!q) return true;
-      const eans = barcodes.filter((c) => c.biere_id === b.id).map((c) => c.ean).join(' ');
-      return `${b.brasserie} ${b.nom} ${b.style || ''} ${b.ville || ''} ${eans}`.toLowerCase().includes(q);
+      return `${b.brasserie} ${b.nom} ${b.style || ''} ${b.ville || ''}`.toLowerCase().includes(q);
     });
-
     document.getElementById('beerCount').textContent = `${filtered.length} affichée(s)`;
-
     if (!filtered.length) {
       list.innerHTML = `<div class="card meta">Aucune bière trouvée.</div>`;
       return;
     }
 
     list.innerHTML = filtered.map((b) => {
-      const eans = barcodes.filter((c) => c.biere_id === b.id);
       const badge = b.est_complete
         ? `<span class="badge badge-ok">Complète</span>`
         : `<span class="badge badge-warn">Incomplète</span>`;
-
       const alc = b.alcool_pct != null ? `${b.alcool_pct}%` : (b.alcool_non_communique ? 'NC' : '?');
-      const ibu = b.ibu != null ? `${b.ibu} IBU` : (b.ibu_non_communique ? 'IBU NC' : 'IBU ?');
+      const ibu = b.ibu != null ? `${b.ibu} UA` : (b.ibu_non_communique ? 'UA NC' : 'UA ?');
+      const ebc = b.ebc != null ? `EBC ${b.ebc}` : '';
+      const plato = b.moelleux_pct != null ? `${b.moelleux_pct}%P` : '';
       const style = b.style || (b.style_non_communique ? 'Style NC' : 'Style ?');
+      const extra = [style, alc, ibu, ebc, plato, b.ephemere ? 'Éphémère' : ''].filter(Boolean).join(' · ');
+
+      const thumbHtml = b.photo_url
+        ? `<div class="beer-thumb-wrap"><img src="${escapeAttr(b.photo_url)}" alt="${escapeAttr(b.nom)}" loading="lazy" /></div>`
+        : '';
 
       return `
-        <div class="card">
-          <div class="beer-head">
-            <div>
-              <strong>${escapeHtml(b.brasserie)} — ${escapeHtml(b.nom)}</strong>
-              <div class="meta">${escapeHtml(style)} · ${alc} · ${ibu}${b.ephemere ? ' · Éphémère' : ''}</div>
-              ${eans.length ? `<div class="meta">EAN : ${eans.map(e => `${escapeHtml(e.ean)} (${escapeHtml(e.conditionnement)})`).join(', ')}</div>` : ''}
+        <div class="card beer-card">
+          <div class="beer-content">
+            <div class="beer-title-row">
+              <div style="min-width:0;">
+                <div class="beer-title">${escapeHtml(b.nom)}</div>
+                <div class="meta">${escapeHtml(b.brasserie)}</div>
+              </div>
+              ${badge}
             </div>
-            ${badge}
+            <div class="meta">${escapeHtml(extra)}</div>
+            <div class="actions">
+              <button class="small secondary" onclick="editBeer('${b.id}')">Modifier</button>
+              ${isAdmin ? `<button class="small danger" onclick="deleteBeer('${b.id}')">Supprimer</button>` : ''}
+            </div>
           </div>
-          <div class="actions">
-            <button class="small secondary" onclick="editBeer('${b.id}')">Modifier</button>
-            ${isAdmin ? `<button class="small danger" onclick="deleteBeer('${b.id}')">Supprimer</button>` : ''}
-          </div>
+          ${thumbHtml}
         </div>`;
     }).join('');
+  }
+
+  function addBarcodeRow(ean = '', cond = '') {
+    const wrap = document.getElementById('barcodeRows');
+    const div = document.createElement('div');
+    div.className = 'ean-row';
+    div.innerHTML = `
+      <input class="ean-input" value="${escapeAttr(ean)}" />
+      <input class="cond-input" value="${escapeAttr(cond)}" />
+      <button type="button" class="small danger" onclick="this.parentElement.remove()">✕</button>
+    `;
+    wrap.appendChild(div);
   }
 
   function editBeer(id) {
     const b = beers.find((x) => x.id === id);
     if (!b) return;
-    document.getElementById('formTitle').textContent = 'Modifier la fiche';
+    resetForm();
     document.getElementById('beerId').value = b.id;
-    document.getElementById('bBrasserie').value = b.brasserie || '';
+    document.getElementById('existingPhotoPath').value = b.photo_path || '';
     document.getElementById('bNom').value = b.nom || '';
+    document.getElementById('bBrasserie').value = b.brasserie || '';
     document.getElementById('bVille').value = b.ville || '';
     document.getElementById('bPays').value = b.pays || '';
-    document.getElementById('bAlcool').value = b.alcool_pct ?? '';
-    document.getElementById('bAlcoolNC').checked = Boolean(b.alcool_non_communique);
-    document.getElementById('bIbu').value = b.ibu ?? '';
-    document.getElementById('bIbuNC').checked = Boolean(b.ibu_non_communique);
     document.getElementById('bStyle').value = b.style || '';
     document.getElementById('bStyleNC').checked = Boolean(b.style_non_communique);
     document.getElementById('bFermentation').value = b.fermentation || '';
     document.getElementById('bFermentationNC').checked = Boolean(b.fermentation_non_communique);
+    document.getElementById('bAlcool').value = b.alcool_pct ?? '';
+    document.getElementById('bAlcoolNC').checked = Boolean(b.alcool_non_communique);
+    document.getElementById('bIbu').value = b.ibu ?? '';
+    document.getElementById('bIbuNC').checked = Boolean(b.ibu_non_communique);
+    document.getElementById('bEbc').value = b.ebc ?? '';
+    document.getElementById('bMoelleux').value = b.moelleux_pct ?? '';
     document.getElementById('bEphemere').checked = Boolean(b.ephemere);
     document.getElementById('bNotesCompletude').value = b.notes_completude || '';
-    document.getElementById('bEan').value = '';
-    document.getElementById('bCond').value = '';
+
+    if (b.photo_url) {
+      document.getElementById('photoPreviewImg').src = b.photo_url;
+      document.getElementById('photoPreviewWrap').classList.remove('hidden');
+    }
+
+    const rows = barcodes.filter(c => c.biere_id === b.id);
+    rows.forEach(r => addBarcodeRow(r.ean, r.conditionnement || ''));
     switchTab('tabForm');
   }
 
   function resetForm() {
-    document.getElementById('formTitle').textContent = 'Nouvelle bière';
     document.getElementById('beerId').value = '';
+    document.getElementById('existingPhotoPath').value = '';
     document.querySelector('#tabForm form').reset();
     document.getElementById('bPays').value = 'France';
+    document.getElementById('barcodeRows').innerHTML = '';
+    document.getElementById('photoInfo').textContent = '';
+    document.getElementById('photoPreviewWrap').classList.add('hidden');
     document.getElementById('formError').textContent = '';
+    compressedBlob = null;
+  }
+
+  async function compressImage(file, maxDim = 1000, quality = 0.78) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+  }
+
+  async function previewCompressedPhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressedBlob = await compressImage(file);
+    const url = URL.createObjectURL(compressedBlob);
+    document.getElementById('photoPreviewImg').src = url;
+    document.getElementById('photoPreviewWrap').classList.remove('hidden');
+    const kb = Math.round(compressedBlob.size / 1024);
+    document.getElementById('photoInfo').textContent = `Compressée : ${kb} Ko (JPEG)`;
   }
 
   async function saveBeer(e) {
@@ -481,43 +731,74 @@
     document.getElementById('formError').textContent = '';
     const id = document.getElementById('beerId').value;
 
+    let photoUrl = id ? (beers.find(x => x.id === id)?.photo_url || null) : null;
+    let photoPath = document.getElementById('existingPhotoPath').value || null;
+
+    if (compressedBlob) {
+      const filePath = `${currentUser.id}/${crypto.randomUUID()}.jpg`;
+      const up = await sb.storage.from(STORAGE_BUCKET).upload(filePath, compressedBlob, {
+        contentType: 'image/jpeg',
+        upsert: false
+      });
+      if (up.error) {
+        document.getElementById('formError').textContent = 'Upload photo refusé : ' + up.error.message;
+        return;
+      }
+      photoPath = filePath;
+      const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      photoUrl = pub.publicUrl;
+    }
+
     const payload = {
-      brasserie: document.getElementById('bBrasserie').value.trim(),
       nom: document.getElementById('bNom').value.trim(),
+      brasserie: document.getElementById('bBrasserie').value.trim(),
       ville: document.getElementById('bVille').value.trim() || null,
       pays: document.getElementById('bPays').value.trim() || null,
-      alcool_pct: document.getElementById('bAlcool').value !== '' ? Number(document.getElementById('bAlcool').value) : null,
-      alcool_non_communique: document.getElementById('bAlcoolNC').checked,
-      ibu: document.getElementById('bIbu').value !== '' ? parseInt(document.getElementById('bIbu').value, 10) : null,
-      ibu_non_communique: document.getElementById('bIbuNC').checked,
       style: document.getElementById('bStyle').value.trim() || null,
       style_non_communique: document.getElementById('bStyleNC').checked,
       fermentation: document.getElementById('bFermentation').value || null,
       fermentation_non_communique: document.getElementById('bFermentationNC').checked,
+      alcool_pct: document.getElementById('bAlcool').value !== '' ? Number(document.getElementById('bAlcool').value) : null,
+      alcool_non_communique: document.getElementById('bAlcoolNC').checked,
+      ibu: document.getElementById('bIbu').value !== '' ? parseInt(document.getElementById('bIbu').value, 10) : null,
+      ibu_non_communique: document.getElementById('bIbuNC').checked,
+      ebc: document.getElementById('bEbc').value !== '' ? parseInt(document.getElementById('bEbc').value, 10) : null,
+      moelleux_pct: document.getElementById('bMoelleux').value !== '' ? Number(document.getElementById('bMoelleux').value) : null,
       ephemere: document.getElementById('bEphemere').checked,
+      photo_url: photoUrl,
+      photo_path: photoPath,
       notes_completude: document.getElementById('bNotesCompletude').value.trim() || null
     };
 
-    let savedId = id;
-    let res;
-    if (id) {
-      res = await sb.from('bieres').update(payload).eq('id', id).select('id').single();
-    } else {
-      res = await sb.from('bieres').insert(payload).select('id').single();
-    }
+    const res = id
+      ? await sb.from('bieres').update(payload).eq('id', id).select('id').single()
+      : await sb.from('bieres').insert(payload).select('id').single();
+
     if (res.error) {
       document.getElementById('formError').textContent = res.error.message;
       return;
     }
-    savedId = res.data.id;
+    const savedId = res.data.id;
 
-    const ean = document.getElementById('bEan').value.trim();
-    const cond = document.getElementById('bCond').value.trim() || 'Bouteille 33cl';
-    if (ean) {
-      const eanRes = await sb.from('codes_barres').upsert({ ean, biere_id: savedId, conditionnement: cond });
-      if (eanRes.error) {
-        document.getElementById('formError').textContent = 'Bière sauvée, erreur EAN : ' + eanRes.error.message;
+    // Synchronisation des lignes de codes-barres (sans valeur 33cl forcée)
+    const rowEls = [...document.querySelectorAll('#barcodeRows .ean-row')];
+    const desiredEans = [];
+    for (const r of rowEls) {
+      const ean = r.querySelector('.ean-input').value.trim();
+      const cond = r.querySelector('.cond-input').value.trim() || null;
+      if (!ean) continue;
+      desiredEans.push(ean);
+      const upEan = await sb.from('codes_barres').upsert({ ean, biere_id: savedId, conditionnement: cond });
+      if (upEan.error) {
+        document.getElementById('formError').textContent = 'Erreur EAN : ' + upEan.error.message;
         return;
+      }
+    }
+    if (id) {
+      const existing = barcodes.filter(c => c.biere_id === savedId).map(c => c.ean);
+      const toRemove = existing.filter(e => !desiredEans.includes(e));
+      if (toRemove.length) {
+        await sb.from('codes_barres').delete().eq('biere_id', savedId).in('ean', toRemove);
       }
     }
 
@@ -534,7 +815,7 @@
 
   function renderTastingSelect() {
     const sel = document.getElementById('tBeerId');
-    sel.innerHTML = beers.map(b => `<option value="${b.id}">${escapeHtml(b.brasserie)} — ${escapeHtml(b.nom)}</option>`).join('');
+    sel.innerHTML = beers.map(b => `<option value="${b.id}">${escapeHtml(b.nom)} — ${escapeHtml(b.brasserie)}</option>`).join('');
   }
 
   async function saveTasting(e) {
@@ -545,7 +826,7 @@
       auteur_nom: currentUser.email,
       note: Number(document.getElementById('tNote').value),
       date_degustation: document.getElementById('tDate').value,
-      conditionnement_bu: document.getElementById('tCond').value.trim() || null,
+      conditionnement_bu: document.getElementById('tCond').value || null,
       lieu: document.getElementById('tLieu').value.trim() || null,
       commentaire: document.getElementById('tCommentaire').value.trim() || null
     };
@@ -565,18 +846,75 @@
     }
     el.innerHTML = tastings.map((t) => {
       const b = beers.find(x => x.id === t.biere_id);
-      const label = b ? `${b.brasserie} — ${b.nom}` : 'Bière';
+      const label = b ? `${b.nom} — ${b.brasserie}` : 'Bière';
+      const meta = [t.date_degustation, t.conditionnement_bu, t.lieu, t.auteur_nom].filter(Boolean).join(' · ');
       return `
         <div class="card">
           <strong>${escapeHtml(label)}</strong> — ⭐ ${t.note}/5
-          <div class="meta">${t.date_degustation} · ${escapeHtml(t.auteur_nom || '')} ${t.lieu ? '· ' + escapeHtml(t.lieu) : ''}</div>
+          <div class="meta">${escapeHtml(meta)}</div>
           ${t.commentaire ? `<p style="margin:6px 0 0; font-size:0.9rem;">${escapeHtml(t.commentaire)}</p>` : ''}
         </div>`;
     }).join('');
   }
 
+  function buildSafeImportSql(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return;
+      const headers = parseCsvLine(lines[0]).map(h => h.trim());
+      const rows = lines.slice(1).map(parseCsvLine);
+      const valuesSql = rows.map(cols => {
+        const obj = Object.fromEntries(headers.map((h, i) => [h, (cols[i] ?? '').trim()]));
+        return `(${sqlVal(obj.brasserie)}, ${sqlVal(obj.nom)}, ${sqlVal(obj.ville)}, ${sqlVal(obj.pays || 'France')}, ${sqlVal(obj.style)}, ${sqlNum(obj.alcool_pct)}, ${sqlInt(obj.ibu)}, ${sqlInt(obj.ebc)}, ${sqlNum(obj.moelleux_pct)})`;
+      }).join(',\n  ');
+
+      const sql = `begin;
+create temp table staging_bieres (
+  brasserie text, nom text, ville text, pays text, style text,
+  alcool_pct numeric, ibu integer, ebc integer, moelleux_pct numeric
+) on commit drop;
+
+insert into staging_bieres values
+  ${valuesSql};
+
+insert into public.bieres (brasserie, nom, ville, pays, style, alcool_pct, ibu, ebc, moelleux_pct)
+select brasserie, nom, nullif(ville,''), nullif(pays,''), nullif(style,''), alcool_pct, ibu, ebc, moelleux_pct
+from staging_bieres
+where brasserie <> '' and nom <> ''
+on conflict (brasserie, nom) do nothing;
+commit;`;
+
+      const out = document.getElementById('importSqlOut');
+      out.textContent = sql;
+      out.classList.remove('hidden');
+      document.getElementById('importSummary').textContent = `${rows.length} ligne(s) préparées en mode non destructif (DO NOTHING sur doublons).`;
+    };
+    reader.readAsText(file);
+  }
+
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  const sqlVal = v => v ? `'${v.replace(/'/g, "''")}'` : 'null';
+  const sqlInt = v => /^-?\d+$/.test(v) ? v : 'null';
+  const sqlNum = v => /^-?\d+(\.\d+)?$/.test(v.replace(',', '.')) ? v.replace(',', '.') : 'null';
+
   function switchTab(tabId, btn) {
-    ['tabCatalogue', 'tabForm', 'tabTastings'].forEach((id) => {
+    ['tabCatalogue', 'tabForm', 'tabTastings', 'tabImport'].forEach((id) => {
       document.getElementById(id).classList.toggle('hidden', id !== tabId);
     });
     if (btn) {
@@ -590,6 +928,942 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[m]);
   }
+  const escapeAttr = escapeHtml;
+
+  init();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Maltésaurus</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#d97706" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #111827;
+      --card: #1f2937;
+      --border: #374151;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 1.12rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    input, select, textarea, button {
+      font: inherit;
+      color: var(--text);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #111827;
+      padding: 9px 11px;
+    }
+    input, select, textarea { width: 100%; margin-top: 4px; }
+    button {
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #374151; }
+    button.danger { background: var(--danger); }
+    button.small { padding: 5px 10px; font-size: 0.82rem; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
+
+    .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .nc-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--warn);
+      cursor: pointer;
+      user-select: none;
+    }
+    .nc-check input { width: auto; margin: 0; }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .inline-check input { width: auto; margin: 0; }
+
+    .suggest-box {
+      position: relative;
+    }
+    .suggest-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      margin-top: 2px;
+      max-height: 180px;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .suggest-item {
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border-bottom: 1px solid #1f2937;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: #1f2937; }
+
+    /* Carte catalogue : hauteur fixe avec image calée à droite */
+    .beer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      gap: 12px;
+      height: 126px;
+      overflow: hidden;
+      padding: 0;
+    }
+    .beer-content {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .beer-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .beer-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .beer-thumb-wrap {
+      width: 112px;
+      height: 100%;
+      flex-shrink: 0;
+      background: #0f172a;
+      border-left: 1px solid var(--border);
+    }
+    .beer-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .badge-ok { background: rgba(16,185,129,0.2); color: #34d399; }
+    .badge-warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .badge-admin { background: rgba(217,119,6,0.25); color: #fdba74; }
+
+    .ean-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .ean-row input { margin-top: 0; }
+
+    .photo-preview {
+      margin-top: 8px;
+      width: 160px;
+      height: 108px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .tabs {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 30;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 6px 10px;
+    }
+    .tab-btn.active { color: var(--accent); }
+    .hidden { display: none !important; }
+    .meta { font-size: 0.82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .status-bar { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+    .err { color: #fca5a5; font-size: 0.85rem; margin-top: 8px; }
+    .ok-msg { color: #6ee7b7; font-size: 0.85rem; margin-top: 8px; }
+    pre.sql-out {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      user-select: all;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍺 Maltésaurus <span id="adminBadge" class="badge badge-admin hidden">Admin</span></h1>
+  <div id="headerActions" class="hidden" style="display:flex; gap:6px; align-items:center;">
+    <button class="small secondary" onclick="syncAll()">↻ Sync</button>
+    <button class="small secondary" onclick="logout()">Sortir</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- CONNEXION -->
+  <section id="loginView" class="card" style="max-width:420px; margin:40px auto;">
+    <h2 style="margin-top:0;">Connexion membre</h2>
+    <p class="meta">Accès réservé aux comptes autorisés (whitelist).</p>
+    <form onsubmit="handleLogin(event)">
+      <label>E-mail
+        <input id="loginEmail" type="email" required autocomplete="username" />
+      </label>
+      <label>Mot de passe
+        <input id="loginPassword" type="password" required autocomplete="current-password" />
+      </label>
+      <button type="submit" style="width:100%; margin-top:14px;">Se connecter</button>
+      <div id="loginError" class="err"></div>
+    </form>
+  </section>
+
+  <!-- APPLICATION -->
+  <main id="appView" class="hidden">
+    <div id="syncStatus" class="status-bar">Prêt</div>
+
+    <!-- CATALOGUE -->
+    <section id="tabCatalogue">
+      <div class="card">
+        <input id="searchInput" type="search" placeholder="Rechercher bière, brasserie, style…" oninput="renderBeers()" />
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+          <button class="small secondary" id="filterAllBtn" onclick="setFilter('all')">Toutes</button>
+          <button class="small secondary hidden" id="filterIncompleteBtn" onclick="setFilter('incomplete')">À compléter (Admin)</button>
+          <span id="beerCount" class="meta" style="margin-left:auto;"></span>
+        </div>
+      </div>
+      <div id="beerList"></div>
+    </section>
+
+    <!-- AJOUT / ÉDITION BIÈRE (sans grand titre) -->
+    <section id="tabForm" class="hidden">
+      <div class="card">
+        <form onsubmit="saveBeer(event)">
+          <input type="hidden" id="beerId" />
+          <input type="hidden" id="existingPhotoPath" />
+
+          <!-- Ligne 1 : Nom -->
+          <label>Nom de la bière *
+            <input id="bNom" required />
+          </label>
+
+          <!-- Ligne 2 : Brasserie avec recherche dynamique -->
+          <div class="suggest-box">
+            <label>Brasserie *
+              <input id="bBrasserie" required autocomplete="off" oninput="showBrewerySuggestions()" onfocus="showBrewerySuggestions()" />
+            </label>
+            <div id="brewerySuggestions" class="suggest-list hidden"></div>
+          </div>
+
+          <div class="row">
+            <label>Ville
+              <input id="bVille" />
+            </label>
+            <label>Pays
+              <input id="bPays" value="France" />
+            </label>
+          </div>
+
+          <!-- Style avec liste / recherche dynamique -->
+          <div class="suggest-box">
+            <div class="field-head">
+              <label style="margin-top:10px;">Style</label>
+              <label class="nc-check"><input id="bStyleNC" type="checkbox" /> NC</label>
+            </div>
+            <input id="bStyle" list="stylesDatalist" autocomplete="off" oninput="showStyleSuggestions()" onfocus="showStyleSuggestions()" />
+            <datalist id="stylesDatalist"></datalist>
+            <div id="styleSuggestions" class="suggest-list hidden"></div>
+          </div>
+
+          <div class="row">
+            <div>
+              <div class="field-head">
+                <label style="margin-top:10px;">Fermentation</label>
+                <label class="nc-check"><input id="bFermentationNC" type="checkbox" /> NC</label>
+              </div>
+              <select id="bFermentation">
+                <option value="">—</option>
+                <option value="Haute">Haute (Ale)</option>
+                <option value="Basse">Basse (Lager)</option>
+                <option value="Spontanée">Spontanée</option>
+                <option value="Mixte">Mixte</option>
+              </select>
+            </div>
+            <div>
+              <div class="field-head">
+                <label style="margin-top:10px;">Alcool (%)</label>
+                <label class="nc-check"><input id="bAlcoolNC" type="checkbox" /> NC</label>
+              </div>
+              <input id="bAlcool" type="number" step="0.1" min="0" max="30" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div>
+              <div class="field-head">
+                <label style="margin-top:10px;">IBU (UA)</label>
+                <label class="nc-check"><input id="bIbuNC" type="checkbox" /> NC</label>
+              </div>
+              <input id="bIbu" type="number" step="1" min="0" max="200" />
+            </div>
+            <div>
+              <label>EBC (couleur)
+                <input id="bEbc" type="number" step="1" min="0" max="200" />
+              </label>
+            </div>
+            <div>
+              <label>Moelleux (%P)
+                <input id="bMoelleux" type="number" step="0.1" min="0" max="100" />
+              </label>
+            </div>
+          </div>
+
+          <label class="inline-check">
+            <input id="bEphemere" type="checkbox" /> Éphémère / saisonnière
+          </label>
+
+          <!-- Photo compressée -> Supabase Storage -->
+          <label>Photo (compressée avant envoi dans Supabase)
+            <input id="bPhotoFile" type="file" accept="image/*" onchange="previewCompressedPhoto(event)" />
+          </label>
+          <div id="photoInfo" class="meta"></div>
+          <div id="photoPreviewWrap" class="photo-preview hidden">
+            <img id="photoPreviewImg" alt="Aperçu" />
+          </div>
+
+          <!-- Codes-barres multi-lignes (éditables en modification) -->
+          <div style="margin-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.9rem;">Codes-barres &amp; conditionnements</strong>
+              <button type="button" class="small secondary" onclick="addBarcodeRow('', '')">+ Ligne EAN</button>
+            </div>
+            <div id="barcodeRows"></div>
+          </div>
+
+          <div id="adminNotesWrap" class="hidden">
+            <label>Notes de complétude (admin)
+              <textarea id="bNotesCompletude" rows="2"></textarea>
+            </label>
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button type="submit">Enregistrer</button>
+            <button type="button" class="secondary" onclick="resetForm(); switchTab('tabCatalogue')">Annuler</button>
+          </div>
+          <div id="formError" class="err"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- DÉGUSTATIONS -->
+    <section id="tabTastings" class="hidden">
+      <div class="card">
+        <form onsubmit="saveTasting(event)">
+          <label>Bière *
+            <select id="tBeerId" required></select>
+          </label>
+          <div class="row">
+            <label>Note (/5)
+              <input id="tNote" type="number" step="0.5" min="0" max="5" required />
+            </label>
+            <label>Date
+              <input id="tDate" type="date" required />
+            </label>
+          </div>
+          <div class="row">
+            <label>Conditionnement
+              <select id="tCond">
+                <option value="">—</option>
+                <option value="Pression">Pression</option>
+                <option value="Bouteille 33cl">Bouteille 33cl</option>
+                <option value="Bouteille 75cl">Bouteille 75cl</option>
+                <option value="Canette 33cl">Canette 33cl</option>
+                <option value="Canette 44cl">Canette 44cl</option>
+                <option value="Canette 50cl">Canette 50cl</option>
+                <option value="Growler / Crowler">Growler / Crowler</option>
+              </select>
+            </label>
+            <label>Lieu
+              <input id="tLieu" />
+            </label>
+          </div>
+          <label>Commentaire
+            <textarea id="tCommentaire" rows="2"></textarea>
+          </label>
+          <button type="submit" style="margin-top:10px;">Enregistrer la dégustation</button>
+        </form>
+      </div>
+      <div id="tastingList"></div>
+    </section>
+
+    <!-- IMPORT SÉCURISÉ (CSV -> SQL sans écrasement) -->
+    <section id="tabImport" class="hidden">
+      <div class="card">
+        <h2 style="margin-top:0; font-size:1rem;">Import sécurisé (sans écrasement)</h2>
+        <p class="meta" style="white-space:normal;">
+          Chargez un CSV exporté depuis votre script : un SQL de staging avec <code>ON CONFLICT (brasserie, nom) DO NOTHING</code> est généré pour préserver vos fiches et saisies existantes.
+        </p>
+        <input id="csvFileInput" type="file" accept=".csv,text/csv" onchange="buildSafeImportSql(event)" />
+        <div id="importSummary" class="ok-msg"></div>
+        <pre id="importSqlOut" class="sql-out hidden"></pre>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav id="bottomNav" class="tabs hidden">
+  <button class="tab-btn active" onclick="switchTab('tabCatalogue', this)">Catalogue</button>
+  <button class="tab-btn" onclick="resetForm(); switchTab('tabForm', this)">+ Bière</button>
+  <button class="tab-btn" onclick="switchTab('tabTastings', this)">Dégustations</button>
+  <button class="tab-btn hidden" id="navImportBtn" onclick="switchTab('tabImport', this)">Import SQL</button>
+</nav>
+
+<script>
+  const SUPABASE_URL = 'https://jlxeqdehgtszykaasjyk.supabase.co';
+  const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_SUPABASE';
+  const STORAGE_BUCKET = 'photos-bieres';
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  let currentUser = null;
+  let isAdmin = false;
+  let beers = [];
+  let barcodes = [];
+  let tastings = [];
+  let currentFilter = 'all';
+  let compressedBlob = null;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  }
+
+  function setStatus(msg) {
+    document.getElementById('syncStatus').textContent = msg;
+  }
+
+  async function init() {
+    document.getElementById('tDate').value = new Date().toISOString().slice(0, 10);
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) await onSignedIn(session.user);
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session?.user) await onSignedIn(session.user);
+      else onSignedOut();
+    });
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    document.getElementById('loginError').textContent = '';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) document.getElementById('loginError').textContent = 'Connexion refusée : ' + error.message;
+  }
+
+  async function logout() {
+    await sb.auth.signOut();
+  }
+
+  async function onSignedIn(user) {
+    currentUser = user;
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('headerActions').classList.remove('hidden');
+    document.getElementById('bottomNav').classList.remove('hidden');
+
+    const { data: adminRow } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+    isAdmin = Boolean(adminRow);
+    document.getElementById('adminBadge').classList.toggle('hidden', !isAdmin);
+    document.getElementById('filterIncompleteBtn').classList.toggle('hidden', !isAdmin);
+    document.getElementById('adminNotesWrap').classList.toggle('hidden', !isAdmin);
+    document.getElementById('navImportBtn').classList.toggle('hidden', !isAdmin);
+
+    await syncAll();
+  }
+
+  function onSignedOut() {
+    currentUser = null;
+    isAdmin = false;
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('appView').classList.add('hidden');
+    document.getElementById('headerActions').classList.add('hidden');
+    document.getElementById('bottomNav').classList.add('hidden');
+  }
+
+  async function syncAll() {
+    setStatus('Synchronisation…');
+    const [bRes, cRes, tRes] = await Promise.all([
+      sb.from('bieres').select('*').order('brasserie').order('nom'),
+      sb.from('codes_barres').select('*'),
+      sb.from('degustations').select('*').order('date_degustation', { ascending: false })
+    ]);
+    if (bRes.error) {
+      setStatus('Erreur RLS ou accès refusé : ' + bRes.error.message);
+      return;
+    }
+    beers = bRes.data || [];
+    barcodes = cRes.data || [];
+    tastings = tRes.data || [];
+
+    refreshStyleDatalist();
+    renderBeers();
+    renderTastingSelect();
+    renderTastings();
+    setStatus(`Synchronisé à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} — ${beers.length} bières`);
+  }
+
+  function refreshStyleDatalist() {
+    const styles = [...new Set(beers.map(b => (b.style || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    document.getElementById('stylesDatalist').innerHTML = styles.map(s => `<option value="${escapeAttr(s)}"></option>`).join('');
+  }
+
+  function showBrewerySuggestions() {
+    const q = document.getElementById('bBrasserie').value.trim().toLowerCase();
+    const box = document.getElementById('brewerySuggestions');
+    const names = [...new Set(beers.map(b => (b.brasserie || '').trim()).filter(Boolean))]
+      .filter(n => !q || n.toLowerCase().includes(q))
+      .slice(0, 8);
+    if (!names.length) return box.classList.add('hidden');
+    box.innerHTML = names.map(n => `<div class="suggest-item" onmousedown="pickBrewery('${escapeAttr(n)}')">${escapeHtml(n)}</div>`).join('');
+    box.classList.remove('hidden');
+  }
+
+  function pickBrewery(name) {
+    document.getElementById('bBrasserie').value = name;
+    document.getElementById('brewerySuggestions').classList.add('hidden');
+  }
+
+  function showStyleSuggestions() {
+    const q = document.getElementById('bStyle').value.trim().toLowerCase();
+    const box = document.getElementById('styleSuggestions');
+    const styles = [...new Set(beers.map(b => (b.style || '').trim()).filter(Boolean))]
+      .filter(s => !q || s.toLowerCase().includes(q))
+      .slice(0, 8);
+    if (!styles.length) return box.classList.add('hidden');
+    box.innerHTML = styles.map(s => `<div class="suggest-item" onmousedown="pickStyle('${escapeAttr(s)}')">${escapeHtml(s)}</div>`).join('');
+    box.classList.remove('hidden');
+  }
+
+  function pickStyle(style) {
+    document.getElementById('bStyle').value = style;
+    document.getElementById('styleSuggestions').classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.suggest-box')) {
+      document.getElementById('brewerySuggestions').classList.add('hidden');
+      document.getElementById('styleSuggestions').classList.add('hidden');
+    }
+  });
+
+  function setFilter(f) {
+    currentFilter = f;
+    renderBeers();
+  }
+
+  function renderBeers() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const list = document.getElementById('beerList');
+    const filtered = beers.filter((b) => {
+      if (currentFilter === 'incomplete' && b.est_complete) return false;
+      if (!q) return true;
+      return `${b.brasserie} ${b.nom} ${b.style || ''} ${b.ville || ''}`.toLowerCase().includes(q);
+    });
+    document.getElementById('beerCount').textContent = `${filtered.length} affichée(s)`;
+    if (!filtered.length) {
+      list.innerHTML = `<div class="card meta">Aucune bière trouvée.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map((b) => {
+      const badge = b.est_complete
+        ? `<span class="badge badge-ok">Complète</span>`
+        : `<span class="badge badge-warn">Incomplète</span>`;
+      const alc = b.alcool_pct != null ? `${b.alcool_pct}%` : (b.alcool_non_communique ? 'NC' : '?');
+      const ibu = b.ibu != null ? `${b.ibu} UA` : (b.ibu_non_communique ? 'UA NC' : 'UA ?');
+      const ebc = b.ebc != null ? `EBC ${b.ebc}` : '';
+      const plato = b.moelleux_pct != null ? `${b.moelleux_pct}%P` : '';
+      const style = b.style || (b.style_non_communique ? 'Style NC' : 'Style ?');
+      const extra = [style, alc, ibu, ebc, plato, b.ephemere ? 'Éphémère' : ''].filter(Boolean).join(' · ');
+
+      const thumbHtml = b.photo_url
+        ? `<div class="beer-thumb-wrap"><img src="${escapeAttr(b.photo_url)}" alt="${escapeAttr(b.nom)}" loading="lazy" /></div>`
+        : '';
+
+      return `
+        <div class="card beer-card">
+          <div class="beer-content">
+            <div class="beer-title-row">
+              <div style="min-width:0;">
+                <div class="beer-title">${escapeHtml(b.nom)}</div>
+                <div class="meta">${escapeHtml(b.brasserie)}</div>
+              </div>
+              ${badge}
+            </div>
+            <div class="meta">${escapeHtml(extra)}</div>
+            <div class="actions">
+              <button class="small secondary" onclick="editBeer('${b.id}')">Modifier</button>
+              ${isAdmin ? `<button class="small danger" onclick="deleteBeer('${b.id}')">Supprimer</button>` : ''}
+            </div>
+          </div>
+          ${thumbHtml}
+        </div>`;
+    }).join('');
+  }
+
+  function addBarcodeRow(ean = '', cond = '') {
+    const wrap = document.getElementById('barcodeRows');
+    const div = document.createElement('div');
+    div.className = 'ean-row';
+    div.innerHTML = `
+      <input class="ean-input" value="${escapeAttr(ean)}" />
+      <input class="cond-input" value="${escapeAttr(cond)}" />
+      <button type="button" class="small danger" onclick="this.parentElement.remove()">✕</button>
+    `;
+    wrap.appendChild(div);
+  }
+
+  function editBeer(id) {
+    const b = beers.find((x) => x.id === id);
+    if (!b) return;
+    resetForm();
+    document.getElementById('beerId').value = b.id;
+    document.getElementById('existingPhotoPath').value = b.photo_path || '';
+    document.getElementById('bNom').value = b.nom || '';
+    document.getElementById('bBrasserie').value = b.brasserie || '';
+    document.getElementById('bVille').value = b.ville || '';
+    document.getElementById('bPays').value = b.pays || '';
+    document.getElementById('bStyle').value = b.style || '';
+    document.getElementById('bStyleNC').checked = Boolean(b.style_non_communique);
+    document.getElementById('bFermentation').value = b.fermentation || '';
+    document.getElementById('bFermentationNC').checked = Boolean(b.fermentation_non_communique);
+    document.getElementById('bAlcool').value = b.alcool_pct ?? '';
+    document.getElementById('bAlcoolNC').checked = Boolean(b.alcool_non_communique);
+    document.getElementById('bIbu').value = b.ibu ?? '';
+    document.getElementById('bIbuNC').checked = Boolean(b.ibu_non_communique);
+    document.getElementById('bEbc').value = b.ebc ?? '';
+    document.getElementById('bMoelleux').value = b.moelleux_pct ?? '';
+    document.getElementById('bEphemere').checked = Boolean(b.ephemere);
+    document.getElementById('bNotesCompletude').value = b.notes_completude || '';
+
+    if (b.photo_url) {
+      document.getElementById('photoPreviewImg').src = b.photo_url;
+      document.getElementById('photoPreviewWrap').classList.remove('hidden');
+    }
+
+    const rows = barcodes.filter(c => c.biere_id === b.id);
+    rows.forEach(r => addBarcodeRow(r.ean, r.conditionnement || ''));
+    switchTab('tabForm');
+  }
+
+  function resetForm() {
+    document.getElementById('beerId').value = '';
+    document.getElementById('existingPhotoPath').value = '';
+    document.querySelector('#tabForm form').reset();
+    document.getElementById('bPays').value = 'France';
+    document.getElementById('barcodeRows').innerHTML = '';
+    document.getElementById('photoInfo').textContent = '';
+    document.getElementById('photoPreviewWrap').classList.add('hidden');
+    document.getElementById('formError').textContent = '';
+    compressedBlob = null;
+  }
+
+  async function compressImage(file, maxDim = 1000, quality = 0.78) {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+  }
+
+  async function previewCompressedPhoto(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    compressedBlob = await compressImage(file);
+    const url = URL.createObjectURL(compressedBlob);
+    document.getElementById('photoPreviewImg').src = url;
+    document.getElementById('photoPreviewWrap').classList.remove('hidden');
+    const kb = Math.round(compressedBlob.size / 1024);
+    document.getElementById('photoInfo').textContent = `Compressée : ${kb} Ko (JPEG)`;
+  }
+
+  async function saveBeer(e) {
+    e.preventDefault();
+    document.getElementById('formError').textContent = '';
+    const id = document.getElementById('beerId').value;
+
+    let photoUrl = id ? (beers.find(x => x.id === id)?.photo_url || null) : null;
+    let photoPath = document.getElementById('existingPhotoPath').value || null;
+
+    if (compressedBlob) {
+      const filePath = `${currentUser.id}/${crypto.randomUUID()}.jpg`;
+      const up = await sb.storage.from(STORAGE_BUCKET).upload(filePath, compressedBlob, {
+        contentType: 'image/jpeg',
+        upsert: false
+      });
+      if (up.error) {
+        document.getElementById('formError').textContent = 'Upload photo refusé : ' + up.error.message;
+        return;
+      }
+      photoPath = filePath;
+      const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      photoUrl = pub.publicUrl;
+    }
+
+    const payload = {
+      nom: document.getElementById('bNom').value.trim(),
+      brasserie: document.getElementById('bBrasserie').value.trim(),
+      ville: document.getElementById('bVille').value.trim() || null,
+      pays: document.getElementById('bPays').value.trim() || null,
+      style: document.getElementById('bStyle').value.trim() || null,
+      style_non_communique: document.getElementById('bStyleNC').checked,
+      fermentation: document.getElementById('bFermentation').value || null,
+      fermentation_non_communique: document.getElementById('bFermentationNC').checked,
+      alcool_pct: document.getElementById('bAlcool').value !== '' ? Number(document.getElementById('bAlcool').value) : null,
+      alcool_non_communique: document.getElementById('bAlcoolNC').checked,
+      ibu: document.getElementById('bIbu').value !== '' ? parseInt(document.getElementById('bIbu').value, 10) : null,
+      ibu_non_communique: document.getElementById('bIbuNC').checked,
+      ebc: document.getElementById('bEbc').value !== '' ? parseInt(document.getElementById('bEbc').value, 10) : null,
+      moelleux_pct: document.getElementById('bMoelleux').value !== '' ? Number(document.getElementById('bMoelleux').value) : null,
+      ephemere: document.getElementById('bEphemere').checked,
+      photo_url: photoUrl,
+      photo_path: photoPath,
+      notes_completude: document.getElementById('bNotesCompletude').value.trim() || null
+    };
+
+    const res = id
+      ? await sb.from('bieres').update(payload).eq('id', id).select('id').single()
+      : await sb.from('bieres').insert(payload).select('id').single();
+
+    if (res.error) {
+      document.getElementById('formError').textContent = res.error.message;
+      return;
+    }
+    const savedId = res.data.id;
+
+    // Synchronisation des lignes de codes-barres (sans valeur 33cl forcée)
+    const rowEls = [...document.querySelectorAll('#barcodeRows .ean-row')];
+    const desiredEans = [];
+    for (const r of rowEls) {
+      const ean = r.querySelector('.ean-input').value.trim();
+      const cond = r.querySelector('.cond-input').value.trim() || null;
+      if (!ean) continue;
+      desiredEans.push(ean);
+      const upEan = await sb.from('codes_barres').upsert({ ean, biere_id: savedId, conditionnement: cond });
+      if (upEan.error) {
+        document.getElementById('formError').textContent = 'Erreur EAN : ' + upEan.error.message;
+        return;
+      }
+    }
+    if (id) {
+      const existing = barcodes.filter(c => c.biere_id === savedId).map(c => c.ean);
+      const toRemove = existing.filter(e => !desiredEans.includes(e));
+      if (toRemove.length) {
+        await sb.from('codes_barres').delete().eq('biere_id', savedId).in('ean', toRemove);
+      }
+    }
+
+    resetForm();
+    await syncAll();
+    switchTab('tabCatalogue');
+  }
+
+  async function deleteBeer(id) {
+    if (!confirm('Supprimer définitivement cette bière ?')) return;
+    const { error } = await sb.from('bieres').delete().eq('id', id);
+    if (!error) await syncAll();
+  }
+
+  function renderTastingSelect() {
+    const sel = document.getElementById('tBeerId');
+    sel.innerHTML = beers.map(b => `<option value="${b.id}">${escapeHtml(b.nom)} — ${escapeHtml(b.brasserie)}</option>`).join('');
+  }
+
+  async function saveTasting(e) {
+    e.preventDefault();
+    const payload = {
+      biere_id: document.getElementById('tBeerId').value,
+      auteur_id: currentUser.id,
+      auteur_nom: currentUser.email,
+      note: Number(document.getElementById('tNote').value),
+      date_degustation: document.getElementById('tDate').value,
+      conditionnement_bu: document.getElementById('tCond').value || null,
+      lieu: document.getElementById('tLieu').value.trim() || null,
+      commentaire: document.getElementById('tCommentaire').value.trim() || null
+    };
+    const { error } = await sb.from('degustations').insert(payload);
+    if (!error) {
+      e.target.reset();
+      document.getElementById('tDate').value = new Date().toISOString().slice(0, 10);
+      await syncAll();
+    }
+  }
+
+  function renderTastings() {
+    const el = document.getElementById('tastingList');
+    if (!tastings.length) {
+      el.innerHTML = `<div class="card meta">Aucune dégustation enregistrée.</div>`;
+      return;
+    }
+    el.innerHTML = tastings.map((t) => {
+      const b = beers.find(x => x.id === t.biere_id);
+      const label = b ? `${b.nom} — ${b.brasserie}` : 'Bière';
+      const meta = [t.date_degustation, t.conditionnement_bu, t.lieu, t.auteur_nom].filter(Boolean).join(' · ');
+      return `
+        <div class="card">
+          <strong>${escapeHtml(label)}</strong> — ⭐ ${t.note}/5
+          <div class="meta">${escapeHtml(meta)}</div>
+          ${t.commentaire ? `<p style="margin:6px 0 0; font-size:0.9rem;">${escapeHtml(t.commentaire)}</p>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  function buildSafeImportSql(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = String(reader.result || '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return;
+      const headers = parseCsvLine(lines[0]).map(h => h.trim());
+      const rows = lines.slice(1).map(parseCsvLine);
+      const valuesSql = rows.map(cols => {
+        const obj = Object.fromEntries(headers.map((h, i) => [h, (cols[i] ?? '').trim()]));
+        return `(${sqlVal(obj.brasserie)}, ${sqlVal(obj.nom)}, ${sqlVal(obj.ville)}, ${sqlVal(obj.pays || 'France')}, ${sqlVal(obj.style)}, ${sqlNum(obj.alcool_pct)}, ${sqlInt(obj.ibu)}, ${sqlInt(obj.ebc)}, ${sqlNum(obj.moelleux_pct)})`;
+      }).join(',\n  ');
+
+      const sql = `begin;
+create temp table staging_bieres (
+  brasserie text, nom text, ville text, pays text, style text,
+  alcool_pct numeric, ibu integer, ebc integer, moelleux_pct numeric
+) on commit drop;
+
+insert into staging_bieres values
+  ${valuesSql};
+
+insert into public.bieres (brasserie, nom, ville, pays, style, alcool_pct, ibu, ebc, moelleux_pct)
+select brasserie, nom, nullif(ville,''), nullif(pays,''), nullif(style,''), alcool_pct, ibu, ebc, moelleux_pct
+from staging_bieres
+where brasserie <> '' and nom <> ''
+on conflict (brasserie, nom) do nothing;
+commit;`;
+
+      const out = document.getElementById('importSqlOut');
+      out.textContent = sql;
+      out.classList.remove('hidden');
+      document.getElementById('importSummary').textContent = `${rows.length} ligne(s) préparées en mode non destructif (DO NOTHING sur doublons).`;
+    };
+    reader.readAsText(file);
+  }
+
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = !inQ;
+      else if (ch === ',' && !inQ) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+
+  const sqlVal = v => v ? `'${v.replace(/'/g, "''")}'` : 'null';
+  const sqlInt = v => /^-?\d+$/.test(v) ? v : 'null';
+  const sqlNum = v => /^-?\d+(\.\d+)?$/.test(v.replace(',', '.')) ? v.replace(',', '.') : 'null';
+
+  function switchTab(tabId, btn) {
+    ['tabCatalogue', 'tabForm', 'tabTastings', 'tabImport'].forEach((id) => {
+      document.getElementById(id).classList.toggle('hidden', id !== tabId);
+    });
+    if (btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[m]);
+  }
+  const escapeAttr = escapeHtml;
 
   init();
 </script>
