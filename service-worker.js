@@ -1,4 +1,4 @@
-const CACHE_NAME = 'maltesaurus-v5.2';
+const CACHE_NAME = 'maltesaurus-v6';
 const ASSETS = [
   './',
   './index.html',
