@@ -259,9 +259,15 @@ async function redresser(blob, coins) {
   const P = coins.map(p => [p.x * b.width, p.y * b.height]);
   const d = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1]);
   const haut = d(P[0], P[1]), bas = d(P[3], P[2]), gauche = d(P[0], P[3]), droite = d(P[1], P[2]);
-  const k = Math.min(1, 2000 / Math.max(haut, bas, gauche, droite));
-  const W = Math.max(2, Math.round(Math.max(haut, bas) * k)), H = Math.max(2, Math.round(Math.max(gauche, droite) * k));
+  const etendue = Math.max(haut, bas, gauche, droite);
+  if (!(etendue > 50)) return null;
+  const k = Math.min(1, 2000 / etendue);
+  const W = Math.max(2, Math.round(Math.max(haut, bas) * k));
+  const H = Math.max(2, Math.round(Math.max(gauche, droite) * k));
   const vers = homographie([[0, 0], [W, 0], [W, H], [0, H]], P);
+  const coinsCalcules = [vers([0, 0]), vers([W, 0]), vers([W, H]), vers([0, H])];
+  if (coinsCalcules.some(([x, y]) => !Number.isFinite(x) || !Number.isFinite(y))) return null;
+
   const src = Object.assign(document.createElement('canvas'), { width: b.width, height: b.height });
   const sctx = src.getContext('2d');
   sctx.drawImage(b, 0, 0);
@@ -269,12 +275,15 @@ async function redresser(blob, coins) {
   const out = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const octx = out.getContext('2d');
   const od = octx.createImageData(W, H), o = od.data;
+  let lumiere = 0;
   for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
     const [x, y] = vers([u, v]);
     const sx = borne(Math.round(x), 0, b.width - 1), sy = borne(Math.round(y), 0, b.height - 1);
     const i = (v * W + u) * 4, j = (sy * b.width + sx) * 4;
     o[i] = s[j]; o[i + 1] = s[j + 1]; o[i + 2] = s[j + 2]; o[i + 3] = 255;
+    lumiere += s[j] + s[j + 1] + s[j + 2];
   }
+  if (lumiere / (W * H * 3) < 8) return null;
   octx.putImageData(od, 0, 0);
   return new Promise(ok => out.toBlob(ok, 'image/jpeg', 0.92));
 }
@@ -297,8 +306,8 @@ analyserBtn.onclick = async () => {
     const { data, error } = await sb.functions.invoke('analyze-label', { body: { images } });
     if (error) throw new Error((await error.context?.json?.().catch(() => null))?.error || error.message);
     if (data.cadre && photos[0]) {
-      const redressee = await redresser(photos[0].orig, data.cadre);
-      await majPhoto(photos[0], redressee);
+    const redressee = await redresser(photos[0].orig, data.cadre);
+    if (redressee) await majPhoto(photos[0], redressee);
     }
     remplir(data);
     etat.textContent = '';
