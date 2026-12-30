@@ -229,7 +229,7 @@ q('.etq-recadrer').onclick = async () => {
   c.getContext('2d').drawImage(b, x * b.width, y * b.height, w * b.width, h * b.height, 0, 0, c.width, c.height);
   majPhoto(p, await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92)));
 };
-q('.etq-origine').onclick = () => { const p = photos[courant]; if (p) majPhoto(p, p.source); };
+q('.etq-origine').onclick = () => { const p = photos[courant]; if (p) { p.redresse = false; majPhoto(p, p.source); } };
 
 /* Mise à plat automatique : correction de perspective à partir des 4 coins */
 function homographie(from, to) {
@@ -332,20 +332,24 @@ analyserBtn.onclick = async () => {
   etat.textContent = 'Analyse en cours…';
   bandeau.classList.add('hidden');
   try {
-    const images = await Promise.all(photos.slice(0, 4).map(p => base64(p.blob)));
+    const lot = photos.slice(0, 4);
+    const images = await Promise.all(lot.map(p => base64(p.blob)));
     const [{ data, error }, codeLu] = await Promise.all([
       sb.functions.invoke('analyze-label', { body: { images } }),
       lireCode(photos.map(p => p.source)).catch(() => null)
     ]);
     if (error) throw new Error((await error.context?.json?.().catch(() => null))?.error || error.message);
-    let redressee = null;
-    if (data.cadre && photos[0]) {
-      redressee = await redresser(photos[0].orig, data.cadre).catch(() => null);
-      if (redressee) await majPhoto(photos[0], redressee);
+    let echecs = 0;
+    for (const [i, p] of lot.entries()) {
+      if (p.redresse) continue;
+      const coins = data.cadres?.[i];
+      const image = coins ? await redresser(p.orig, coins).catch(() => null) : null;
+      if (image) { p.redresse = true; await majPhoto(p, image); }
+      else echecs++;
     }
     remplir(data);
     ajouterCode(codeLu || (eanValide(data.ean) ? data.ean : null));
-    if (!redressee) bandeau.append(' Étiquette non redressée : recadrez à la main si besoin.');
+    if (echecs) bandeau.append(` Photos non redressées : ${echecs}. Recadrez à la main si besoin.`);
     etat.textContent = '';
   } catch (err) {
     etat.textContent = 'Analyse impossible : ' + err.message;
@@ -457,7 +461,7 @@ saveTasting = async e => {
 
 function avisHtml(t) {
   const infos = [dateFr(t.date_degustation), t.conditionnement_bu, t.lieu].filter(Boolean).join(' · ');
-  return `<div class="avis"><div><span style="font-weight:600">${escapeHtml(pseudo(t.auteur_id))}</span> <span class="meta">${escapeHtml(infos)}</span></div>${t.commentaire ? `<p>${escapeHtml(t.commentaire)}</p>` : ''}</div>`;
+  return `<div class="avis"><div class="infos"><span class="pseudo">${escapeHtml(pseudo(t.auteur_id))}</span> · ${escapeHtml(infos)}</div>${t.commentaire ? `<p>${escapeHtml(t.commentaire)}</p>` : ''}</div>`;
 }
 renderTastings = () => {
   $('#tastingList').innerHTML = tastings.map(t => {
@@ -475,6 +479,7 @@ function nouvelleDegustation(id) {
   const champ = tf.parentElement.querySelector('#tabTastings form > div input') || tf.firstElementChild.querySelector('input');
   champ.value = `${b.nom}, ${b.brasserie}`;
   champ.setCustomValidity('');
+  ouvrirSaisie(true);
   switchTab('tabTastings');
 }
 
@@ -595,4 +600,54 @@ syncAll = async () => {
   }
 };
 rendreStrip();
+
+/* ---------- Onglet Dégustations : bouton, puis formulaire ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.avis .infos{font-size:.85rem;color:var(--muted)}
+.avis .pseudo{color:var(--lup)}
+.titre-histo{font-family:Bitter,Georgia,serif;font-size:1.05rem;margin:4px 0 10px}
+</style>`);
+const saisie = tf.parentElement;
+saisie.insertAdjacentHTML('beforebegin', '<button type="button" id="btnDegust" class="etq-btn" style="margin-bottom:14px">+ Ajouter une dégustation</button>');
+saisie.classList.add('hidden');
+$('#tastingList').insertAdjacentHTML('beforebegin', '<h2 class="titre-histo">Dernières dégustations</h2>');
+$('#btnDegust').onclick = () => ouvrirSaisie(true);
+$('#bottomNav [data-tab=tabTastings]').addEventListener('click', () => ouvrirSaisie(false));
+tf.querySelector('button[type=submit]').after(Object.assign(document.createElement('button'), { type: 'button', className: 'secondary', textContent: 'Annuler', style: 'margin:10px 0 0 8px', onclick: () => tf.reset() }));
+
+/* Conditionnements : liste de base, ajouts des membres et « Autre » */
+const cond = $('#tCond');
+cond.closest('label').insertAdjacentHTML('afterend', '<label class="hidden" id="autreWrap">Précisez le conditionnement<input type="text" id="tAutre" maxlength="40" placeholder="Bouteille 66cl, fût…"></label>');
+const base = ['Pression', 'Bouteille 25cl', 'Bouteille 33cl', 'Bouteille 50cl', 'Bouteille 75cl', 'Bouteille 150cl', 'Canette 33cl', 'Canette 44cl', 'Canette 50cl', 'Growler / Crowler'];
+function majConditions() {
+  const choisi = cond.value, vus = new Map(base.map(v => [norm(v), v]));
+  tastings.forEach(t => { const v = t.conditionnement_bu; if (v && !vus.has(norm(v))) vus.set(norm(v), v); });
+  cond.replaceChildren(new Option('—', ''), ...[...vus.values()].map(v => new Option(v, v)), new Option('Autre (à ajouter)', '__autre'));
+  cond.value = choisi;
+}
+cond.onchange = () => $('#autreWrap').classList.toggle('hidden', cond.value !== '__autre');
+const enregistrer = saveTasting;
+saveTasting = async e => {
+  e.preventDefault();
+  if (cond.value === '__autre') {
+    const v = $('#tAutre').value.trim();
+    if (!v) return alert('Précisez le conditionnement.');
+    cond.add(new Option(v, v));
+    cond.value = v;
+  }
+  await enregistrer(e);
+};
+tf.addEventListener('reset', () => {
+  ouvrirSaisie(false);
+  $('#autreWrap').classList.add('hidden');
+  setTimeout(() => { $('#tDate').value = new Date().toISOString().slice(0, 10); });
+});
+const afficher = renderTastings;
+renderTastings = () => { afficher(); majConditions(); };
+majConditions();
+
+function ouvrirSaisie(ouvert) {
+  tf.parentElement.classList.toggle('hidden', !ouvert);
+  $('#btnDegust').classList.toggle('hidden', ouvert);
+}
 })();
